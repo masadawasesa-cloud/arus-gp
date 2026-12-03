@@ -27,3 +27,32 @@
   The smooth bot never drifts/drafts in natural play; mechanics are proven by
   probes. Audio = beeps + jingle only (engine hum deferred, per Denny).
   Circuits 2/3 + championship = Prompt 5. main.ts/dossier = Prompt 8.
+
+## 3 Dec 2026 ~17:55 WIB — Prompt 4 (mechanics tuning) DONE
+- Root cause of the tame pace found: the target-speed table was built from an
+  arbitrary curvature constant and understated the physics by ~2x (table said
+  130 px/s where the car could carry ~340). Table is now CALIBRATED to the
+  physics: per sample, target = speed where demanded yaw (v x curvature)
+  reaches 85% of the reference car's available yaw, using the same speed-factor
+  curve as physics.js (falloff deepened 0.38 -> 0.5 in both places).
+- Left loop top tightened slightly (498,214 / 318,158 / 200,262). A further
+  kink-sharpening experiment (712,158) was REVERTED: it slowed the approach
+  and let late braking profit from cutting the shoulder.
+- Tests, all with NORMAL KEYBOARD INPUT (CDP key events, state-reading policy):
+  * Brake comparison at the crossover kink (target 75 km/h), lap 2, 3 runs
+    each, same conditions: EARLY median 3.78s vs LATE median 4.10s — early
+    braking wins ~0.3s; late runs' apex minimums lower (75 vs up to 96 km/h).
+    Below the spec example's 0.4s — reported honestly.
+  * Full 3-lap keyboard race: finished P1, laps 14.42/13.05/13.45 (P0 bot laps
+    were ~23s), top speed 217 km/h, drift active 264/816 ticks naturally,
+    boost spent 3x via SHIFT, METER INTEGRITY: 0 violations in 816 samples
+    (boost never rose without drift/draft active).
+  * Follow mode (lift instead of passing): drafting active 48 ticks naturally,
+    longest streak ~1.4s, +63 boost from DRAFT cause, 0 violations.
+- Bot regression (AI control): full race 45.7s (P0: 69.5s), boost reached 100%
+  in natural bot play, no errors.
+- Remaining: bot/AI runs wide more at the higher pace (player-bot wideTime
+  2.39s/race; AI spread at finish widened to ~7s) — AI line discipline is the
+  open tuning item; the whole-race AI gap protocol (Denny clarification 5) is
+  scheduled for the Prompt 7 playtest. FINAL LAP flash overlaps the grandstand
+  slightly (Prompt 6 polish). NOT submitted.

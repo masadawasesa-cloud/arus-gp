@@ -31,8 +31,9 @@ export function aiControl(car, race, dt) {
   while (diff < -Math.PI) diff += 2 * Math.PI;
   const steer = Math.max(-1, Math.min(1, diff * 2.4));
 
-  // target speed at the lookahead point, with skill and soft catch-up
-  let target = track.target[((look % n) + n) % n] * car.skill;
+  // target speed at the lookahead point, from THIS car's own calibrated
+  // corner profile, with skill and soft catch-up
+  let target = track.targetFor(car.arch.id)[((look % n) + n) % n] * car.skill;
   target *= race.catchUpFor(car);
   target = Math.min(target, car.arch.top * 1.0);
   let throttle = 0, brake = 0;

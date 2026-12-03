@@ -4,6 +4,11 @@
 // curvature), checkpoints, a start line, and the bridge segment ranges.
 // Bridge LEVEL lives here as explicit segment data — it is NOT derived from
 // checkpoints (Denny's clarification: the two logics stay separate).
+// Target speeds are calibrated PER CAR (Prompt 5, Denny's order): each
+// archetype gets the corner profile its own turn rate and top speed can
+// actually carry — Feather carries more corner speed, Banteng less.
+
+import { ARCHETYPES } from "./cars.js";
 
 export const WORLD_W = 1280;
 export const WORLD_H = 720;
@@ -47,35 +52,40 @@ function buildCircuit(def) {
     const span = seg[(i - 2 + n) % n] + seg[(i - 1 + n) % n] + seg[i] + seg[(i + 1) % n];
     raw[i] = Math.abs(da) / Math.max(span, 1);
   }
-  // Target speeds are CALIBRATED TO THE PHYSICS (Prompt 4): at each sample,
-  // the target is the speed where the yaw the corner demands (v x curvature)
-  // reaches 85% of the yaw the reference car (ARUS) can deliver at that speed
-  // — the same speed-factor curve physics.js uses. No arbitrary constants.
-  const TURN_REF = 3.05, TOP_REF = 374;
-  const yawAvail = (v) => TURN_REF * Math.min(v / (TOP_REF * 0.4), 1) * (1 - 0.5 * Math.min(v / TOP_REF, 1));
-  let target = raw.map((c) => {
-    if (c < 1e-5) return 430;
-    let lo = 60, hi = 430;
-    for (let it = 0; it < 24; it++) {
-      const mid = (lo + hi) / 2;
-      if (mid * c < 0.85 * yawAvail(mid)) lo = mid; else hi = mid;
+  // Target speeds are CALIBRATED TO THE PHYSICS (Prompt 4), per archetype
+  // (Prompt 5): at each sample, the target is the speed where the yaw the
+  // corner demands (v x curvature) reaches 85% of the yaw THAT car can
+  // deliver at that speed — the same speed-factor curve physics.js uses.
+  function calibrate(arch) {
+    const yawAvail = (v) => arch.turn * Math.min(v / (arch.top * 0.4), 1) * (1 - 0.5 * Math.min(v / arch.top, 1));
+    let t = raw.map((c) => {
+      if (c < 1e-5) return 440;
+      let lo = 60, hi = 440;
+      for (let it = 0; it < 24; it++) {
+        const mid = (lo + hi) / 2;
+        if (mid * c < 0.85 * yawAvail(mid)) lo = mid; else hi = mid;
+      }
+      return Math.max(120, Math.min(440, lo));
+    });
+    // smooth, then a backward pass so braking distances are feasible
+    for (let pass = 0; pass < 2; pass++) {
+      const s = t.slice();
+      for (let i = 0; i < n; i++) s[i] = (t[(i - 2 + n) % n] + t[(i - 1 + n) % n] + t[i] * 2 + t[(i + 1) % n] + t[(i + 2) % n]) / 6;
+      t = s;
     }
-    return Math.max(120, Math.min(430, lo));
-  });
-  // smooth, then a backward pass so braking distances are feasible
-  for (let pass = 0; pass < 2; pass++) {
-    const s = target.slice();
-    for (let i = 0; i < n; i++) s[i] = (target[(i - 2 + n) % n] + target[(i - 1 + n) % n] + target[i] * 2 + target[(i + 1) % n] + target[(i + 2) % n]) / 6;
-    target = s;
-  }
-  const BRAKE = 330;
-  for (let k = 0; k < 2; k++) {
-    for (let i = n - 1; i >= 0; i--) {
-      const nxt = target[(i + 1) % n];
-      const feas = Math.sqrt(nxt * nxt + 2 * BRAKE * seg[i]);
-      if (target[i] > feas) target[i] = feas;
+    const BRAKE = 330;
+    for (let k = 0; k < 2; k++) {
+      for (let i = n - 1; i >= 0; i--) {
+        const nxt = t[(i + 1) % n];
+        const feas = Math.sqrt(nxt * nxt + 2 * BRAKE * seg[i]);
+        if (t[i] > feas) t[i] = feas;
+      }
     }
+    return t;
   }
+  const targets = {};
+  for (const arch of ARCHETYPES) targets[arch.id] = calibrate(arch);
+  const target = targets.arus; // the reference profile (chevrons, tests)
   // start sample: nearest sample to the requested start point
   let start = 0, best = 1e9;
   for (let i = 0; i < n; i++) {
@@ -94,7 +104,10 @@ function buildCircuit(def) {
   }
   const bridge = new Set();
   for (let k = -30; k <= 30; k++) bridge.add((bridgeC + k + n) % n);
-  return { ...def, pts, tan, seg, total, target, start, checkpoints, bridge, n };
+  return {
+    ...def, pts, tan, seg, total, target, targets, start, checkpoints, bridge, n,
+    targetFor(archId) { return this.targets[archId] || this.target; },
+  };
 }
 
 const EIGHT = buildCircuit({
