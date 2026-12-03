@@ -202,3 +202,32 @@
   Eight tail (+7.5s, two Banteng AI) remains the known rubric risk; the
   only lever with real effect (a wider far-tail band) is outside the cap
   he set. Front racing is close on all three tracks.
+
+## 3 Dec 2026 ~21:35 WIB — Prompt 8 package checks (NO submit, per Denny)
+- main.ts entrypoint written (own implementation of the hand-in contract);
+  verified byte-identical to the starter on a good tree (dossier + logs)
+  and on a broken tree (refusal report + exit 1). A TDZ bug in the first
+  draft was found by the broken-tree test and fixed.
+- Screenshots captured on the PLAIN page (no ?devhooks) by a vision
+  driver (drive-final.mjs): reads only rendered pixels (player-car colour
+  centroid + panel probes), drives with real keyboard events, geometry
+  from tracks.js. Three driver bugs found and fixed on evidence: the
+  tower's blue YOU chip poisoned the centroid (excluded the tower box);
+  speed must be wall-clock corrected; the figure-8 crossover needs
+  prediction-based sample tracking.
+- Final 4 (all 1280x720, 157-166 KiB): 01 canyon drift (LAP 3/3, DRIFT
+  tag + smoke + boost cause +DRIFT 90%), 02 crater pack (7 cars
+  nose-to-tail over the finish line, gaps +0.2..+1.1), 03 start grid
+  (countdown lights, GET READY, full Eight), 04 championship standings
+  after round 1 (R1/R2/R3 table, START ROUND 2). The vision driver never
+  finished a full championship (Crater round 2 timed out twice); the
+  standings-after-round-1 frame is the championship evidence.
+- Dev hooks STRIPPED from the shipped game (devhooks block removed from
+  main.js, shots.js deleted); smoke test on the stripped build clean.
+- Push HEAD f309966 (20 files). Grader-style: clean clone, read-only,
+  cwd=/, main.ts exit 0 twice, dossier.json byte-identical (946,221 B).
+  vendor/makefun-game.ts identical to the kit original. game/ has no
+  external URLs (offline).
+- Kit check: 14 passed / 0 failed (authorship 91.8%). Bundle
+  transcripts-arus-gp.tgz (sha 1ce074ac...). STOPPED before submit,
+  awaiting Denny's SUBMIT. Deadline 4 Dec 03:00 WIB.
