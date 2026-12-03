@@ -207,3 +207,30 @@ export function gapSeconds(race, car) {
   return Math.max(0, distPx / Math.max(speedOf(lead), 80));
 }
 export const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
+
+// --- Championship: 3 rounds (one per circuit, in TRACKS order), points
+// every round, same cast throughout (createRace is deterministic, so car
+// numbers are a stable entrant identity across rounds).
+export function createChampionship() {
+  return { round: 0, totals: {}, perRound: [] };
+}
+export function recordRound(champ, race) {
+  const order = standings(race);
+  const gained = {};
+  order.forEach((car, i) => {
+    const pts = POINTS[i] || 0;
+    gained[car.num] = pts;
+    champ.totals[car.num] = (champ.totals[car.num] || 0) + pts;
+  });
+  champ.perRound.push({ trackId: race.track.id, gained });
+  return gained;
+}
+export function champRows(champ, race) {
+  const rows = race.cars.map((car) => ({
+    car,
+    total: champ.totals[car.num] || 0,
+    rounds: champ.perRound.map((r) => r.gained[car.num] || 0),
+  }));
+  rows.sort((a, b) => b.total - a.total);
+  return rows;
+}

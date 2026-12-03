@@ -28,6 +28,9 @@
       };
     },
     start(i, slot) { api.startRace(i, slot); },
+    champ(i) { api.startChamp(i); },
+    advance() { api.advance(); },
+    champState() { return api.champState(); },
     track(id) { api.setTrack(id); },
     bot(on) { api.setBot(on); },
     // place the player at a sample index with a speed — a real game state

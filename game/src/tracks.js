@@ -108,7 +108,7 @@ function buildCircuit(def) {
     for (let k = -30; k <= 30; k++) bridge.add((bridgeC + k + n) % n);
   }
   return {
-    ...def, pts, tan, seg, total, target, targets, start, checkpoints, bridge, n,
+    ...def, pts, tan, seg, total, target, targets, curve: raw, start, checkpoints, bridge, n,
     targetFor(archId) { return this.targets[archId] || this.target; },
   };
 }

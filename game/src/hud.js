@@ -3,7 +3,7 @@
 // of the 1280x720 frame so it never covers the road (SPEC section 6).
 
 import { ARCHETYPES, drawCar, kmh, rr } from "./cars.js";
-import { RACE_LAPS, standings, playerPosition, gapSeconds, POINTS } from "./race.js";
+import { RACE_LAPS, standings, playerPosition, gapSeconds, POINTS, champRows } from "./race.js";
 import { speedOf } from "./physics.js";
 
 const INK = "#22303a";
@@ -186,19 +186,24 @@ export function drawMenu(ctx, ui, tracks) {
     ctx.textAlign = "center";
     ui.buttons.push({ x, y, w, h, act: "track", idx: i });
   });
-  // start button
-  const bx = 490, by = 510, bw = 300, bh = 54;
-  ctx.fillStyle = "#d8443c"; rr(ctx, bx, by, bw, bh, 12); ctx.fill();
+  // start buttons: quick race on the chosen circuit, or the championship
+  const by = 510, bh = 54;
+  ctx.fillStyle = "#d8443c"; rr(ctx, 320, by, 300, bh, 12); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.font = "bold 24px system-ui, sans-serif";
-  ctx.fillText("START RACE", 640, by + 36);
-  ui.buttons.push({ x: bx, y: by, w: bw, h: bh, act: "start" });
+  ctx.fillStyle = "#fff"; ctx.font = "bold 22px system-ui, sans-serif";
+  ctx.fillText("QUICK RACE", 470, by + 36);
+  ui.buttons.push({ x: 320, y: by, w: 300, h: bh, act: "start" });
+  ctx.fillStyle = "#2a7d4f"; rr(ctx, 640, by, 300, bh, 12); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 22px system-ui, sans-serif";
+  ctx.fillText("CHAMPIONSHIP", 790, by + 36);
+  ui.buttons.push({ x: 640, y: by, w: 300, h: bh, act: "champ" });
   // controls
   ctx.fillStyle = "#8fa6ba"; ctx.font = "14px system-ui, sans-serif";
   ctx.fillText("W/↑ accelerate · S/↓ brake · A D / ← → steer · SHIFT boost · P pause · R restart · M mute", 640, 596);
   ctx.fillStyle = "#5f7488"; ctx.font = "12.5px system-ui, sans-serif";
   ctx.fillText("Drift and slipstream fill the boost meter — watch for the DRIFT and SLIPSTREAM tags.", 640, 622);
-  ctx.fillText("Quick Race. The full 3-round championship arrives after Circuit 3.", 640, 648);
+  ctx.fillText("Quick Race: one circuit. Championship: all three circuits, points every round.", 640, 648);
 }
 
 function wrapText(ctx, text, cx, y, maxW, lh) {
@@ -211,11 +216,11 @@ function wrapText(ctx, text, cx, y, maxW, lh) {
   if (line) ctx.fillText(line, cx, yy);
 }
 
-export function drawResults(ctx, race) {
+export function drawResults(ctx, race, champ) {
   panel(ctx, 330, 74, 620, 560, "rgba(15,23,31,0.94)");
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffd23e"; ctx.font = "bold 32px system-ui, sans-serif";
-  ctx.fillText("RESULTS", 640, 122);
+  ctx.fillText(champ ? "ROUND " + (champ.round + 1) + " OF 3 — RESULTS" : "RESULTS", 640, 122);
   ctx.fillStyle = "#9fc3e0"; ctx.font = "15px system-ui, sans-serif";
   ctx.fillText(race.track.name + " · 3 LAPS", 640, 148);
   const rows = standings(race);
@@ -242,5 +247,45 @@ export function drawResults(ctx, race) {
     ? "Time lost running wide: " + p.wideTime.toFixed(1) + "s off the road at speed — brake earlier for the hairpins."
     : "Clean race: no time lost running wide.", 640, 556);
   ctx.fillStyle = "#8fa6ba"; ctx.font = "14px system-ui, sans-serif";
-  ctx.fillText("R — race again · ENTER — back to menu", 640, 592);
+  ctx.fillText(champ ? "ENTER — championship standings" : "R — race again · ENTER — back to menu", 640, 592);
+}
+
+// Championship table: between rounds (mode "standings") and at the end
+// (mode "final"). Rows come from champRows (totals + per-round points).
+export function drawChamp(ctx, champ, race, ui, mode, nextName) {
+  panel(ctx, 330, 74, 620, 560, "rgba(15,23,31,0.94)");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffd23e"; ctx.font = "bold 30px system-ui, sans-serif";
+  ctx.fillText(mode === "final" ? "CHAMPIONSHIP — FINAL" : "CHAMPIONSHIP STANDINGS", 640, 122);
+  ctx.fillStyle = "#9fc3e0"; ctx.font = "15px system-ui, sans-serif";
+  ctx.fillText(mode === "final" ? "Three rounds · every place paid points" : "After round " + (champ.round) + " · Next: " + nextName, 640, 148);
+  const rows = champRows(champ, race);
+  // column headers
+  ctx.fillStyle = "#5f7488"; ctx.font = "bold 11px system-ui, sans-serif"; ctx.textAlign = "right";
+  ctx.fillText("R1", 742, 172); ctx.fillText("R2", 786, 172); ctx.fillText("R3", 830, 172); ctx.fillText("TOTAL", 912, 172);
+  ctx.textAlign = "left";
+  rows.forEach((row, i) => {
+    const y = 204 + i * 44;
+    const car = row.car;
+    if (car.isPlayer) { ctx.fillStyle = "rgba(255,210,62,0.20)"; rr(ctx, 356, y - 24, 568, 36, 7); ctx.fill(); }
+    if (mode === "final" && i === 0) { ctx.fillStyle = "rgba(255,210,62,0.13)"; rr(ctx, 356, y - 24, 568, 36, 7); ctx.fill(); }
+    ctx.fillStyle = "#8fa6ba"; ctx.font = "bold 17px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(String(i + 1), 372, y);
+    ctx.fillStyle = car.color; rr(ctx, 402, y - 13, 20, 14, 3); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = car.isPlayer ? "#ffd23e" : "#e8eef4";
+    ctx.font = (car.isPlayer ? "bold " : "") + "16px system-ui, sans-serif";
+    ctx.fillText(carName(car) + " · " + car.arch.name + (mode === "final" && i === 0 ? "  ★ CHAMPION" : ""), 434, y);
+    ctx.textAlign = "right"; ctx.fillStyle = "#8fa6ba"; ctx.font = "14px system-ui, sans-serif";
+    for (let r = 0; r < 3; r++) ctx.fillText(row.rounds[r] === undefined ? "–" : String(row.rounds[r]), 742 + r * 44, y);
+    ctx.fillStyle = "#7dff6a"; ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.fillText(String(row.total), 912, y);
+    ctx.textAlign = "left";
+  });
+  const bx = 490, by = 566, bw = 300, bh = 46;
+  ctx.fillStyle = "#d8443c"; rr(ctx, bx, by, bw, bh, 10); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 18px system-ui, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(mode === "final" ? "BACK TO MENU" : "START ROUND " + (champ.round + 1), 640, by + 30);
+  ui.buttons = [{ x: bx, y: by, w: bw, h: bh, act: mode === "final" ? "menu" : "next" }];
 }

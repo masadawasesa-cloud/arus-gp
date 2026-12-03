@@ -106,3 +106,30 @@
   to one line. Crater stand moved into the north infield grass (was hidden
   behind the HUD panels at the top-left).
 - HELD per Denny: track 3 and championship. Next stage on his word.
+
+## 3 Dec 2026 ~19:05 WIB — Prompt 5 stage 4: Canyon + audit closed + comparison
+- Canyon Serpent built (rock mesas, S-curves; Banteng median target 224 —
+  between Eight 273... note Feather median 250). Stand moved bottom-right
+  after the speed panel covered the top-right spot.
+- BOOST AUDIT (Denny's open item 1) RESOLVED. Per-frame logger found 6 rises
+  whose frame-end flags were false; per-substep recorder found the truth:
+  updateMechanics ran BEFORE stepCar, so the drift charge read the flag
+  from the previous substep — every charge was real, but it landed on the
+  frame where the flag had just cleared. Fix: step order swapped (physics
+  first, mechanics second) + a dev-only per-substep recorder in
+  updateMechanics (window.__AG_AUDIT, player only, ?devhooks only).
+  Proof after fix: 4,338 substeps, 115 charge events (25 DRIFT + 90 DRAFT),
+  +20.4 boost gained, ZERO unexplained rises. Item closed with evidence.
+- THREE-TRACK AI COMPARISON (protocol runs; spread = P1-P8 seconds):
+  Eight: lap2 4.6-5.3s, lap3 7.4-7.5s; grass ~5.5s/race total; Banteng AI
+  7th-8th every run; front five within ~2.8s.
+  Crater: lap2 1.2s, lap3 1.6s; grass ~6.4s (two Feather AI run widest on
+  the fast sweepers); Banteng AI won a run, else 4th-6th.
+  Canyon: lap2 3.7s, lap3 5.8-5.9s; grass ~4.0s (lowest); Banteng AI 7th-8th
+  again; front five within ~2.7s. No stacking anywhere (max 1 sample).
+  Honest read: the whole field is close only at Crater; on the two
+  corner-dominated circuits the tail is systematically the two Banteng AI.
+  Not chaos — an archetype x circuit interaction. Whether to soften it
+  (AI-side) or accept it as specialisation is Denny's call; no buff applied.
+- Prompt 5 content complete (3 cars, 3 tracks). Championship still held —
+  it is the last P5 piece and starts on Denny's word.
