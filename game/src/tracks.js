@@ -1,0 +1,129 @@
+// tracks.js — circuit data and geometry for ARUS GP.
+// A circuit is a closed Catmull-Rom spline through control points. This file
+// samples the spline into a centre line with per-sample target speeds (from
+// curvature), checkpoints, a start line, and the bridge segment ranges.
+// Bridge LEVEL lives here as explicit segment data — it is NOT derived from
+// checkpoints (Denny's clarification: the two logics stay separate).
+
+export const WORLD_W = 1280;
+export const WORLD_H = 720;
+export const ROAD_HALF = 46; // half of the constant 92 px road width
+
+function catmullRom(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return {
+    x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+    y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3),
+  };
+}
+
+function buildCircuit(def) {
+  const P = def.control;
+  const m = P.length;
+  const per = 44;
+  const pts = [];
+  for (let i = 0; i < m; i++) {
+    const p0 = P[(i - 1 + m) % m], p1 = P[i], p2 = P[(i + 1) % m], p3 = P[(i + 2) % m];
+    for (let j = 0; j < per; j++) pts.push(catmullRom(p0, p1, p2, p3, j / per));
+  }
+  const n = pts.length;
+  // tangents, segment lengths, cumulative length
+  const tan = [], seg = [];
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) || 0.0001;
+    tan.push(Math.atan2(dy, dx));
+    seg.push(d);
+    total += d;
+  }
+  // curvature per sample (angle change per metre-ish), then target speed
+  const raw = new Array(n);
+  for (let i = 0; i < n; i++) {
+    let da = tan[(i + 2) % n] - tan[(i - 2 + n) % n];
+    while (da > Math.PI) da -= 2 * Math.PI;
+    while (da < -Math.PI) da += 2 * Math.PI;
+    const span = seg[(i - 2 + n) % n] + seg[(i - 1 + n) % n] + seg[i] + seg[(i + 1) % n];
+    raw[i] = Math.abs(da) / Math.max(span, 1);
+  }
+  let target = raw.map((c) => {
+    const v = 430 * (1 - Math.min(c * 190, 0.74));
+    return Math.max(115, Math.min(430, v));
+  });
+  // smooth, then a backward pass so braking distances are feasible
+  for (let pass = 0; pass < 3; pass++) {
+    const s = target.slice();
+    for (let i = 0; i < n; i++) s[i] = (target[(i - 2 + n) % n] + target[(i - 1 + n) % n] + target[i] * 2 + target[(i + 1) % n] + target[(i + 2) % n]) / 6;
+    target = s;
+  }
+  const BRAKE = 300;
+  for (let k = 0; k < 2; k++) {
+    for (let i = n - 1; i >= 0; i--) {
+      const nxt = target[(i + 1) % n];
+      const feas = Math.sqrt(nxt * nxt + 2 * BRAKE * seg[i]);
+      if (target[i] > feas) target[i] = feas;
+    }
+  }
+  // start sample: nearest sample to the requested start point
+  let start = 0, best = 1e9;
+  for (let i = 0; i < n; i++) {
+    const d = Math.hypot(pts[i].x - def.startNear.x, pts[i].y - def.startNear.y);
+    if (d < best) { best = d; start = i; }
+  }
+  // checkpoints: 8, evenly spaced from the start sample
+  const checkpoints = [];
+  for (let k = 0; k < 8; k++) checkpoints.push((start + Math.floor((k * n) / 8)) % n);
+  // bridge: samples within +-range of the bridge crossing sample
+  let bridgeC = 0; best = 1e9;
+  for (let i = 0; i < n; i++) {
+    if (Math.abs(i - start) < n / 6) continue; // not the start-side crossing
+    const d = Math.hypot(pts[i].x - def.bridgeNear.x, pts[i].y - def.bridgeNear.y);
+    if (d < best) { best = d; bridgeC = i; }
+  }
+  const bridge = new Set();
+  for (let k = -30; k <= 30; k++) bridge.add((bridgeC + k + n) % n);
+  return { ...def, pts, tan, seg, total, target, start, checkpoints, bridge, n };
+}
+
+const EIGHT = buildCircuit({
+  id: "eight",
+  name: "CROSSOVER EIGHT",
+  tag: "Figure-eight · bridge crossing",
+  control: [
+    { x: 640, y: 364 }, { x: 505, y: 205 }, { x: 350, y: 150 }, { x: 212, y: 255 },
+    { x: 212, y: 430 }, { x: 325, y: 565 }, { x: 495, y: 548 }, { x: 640, y: 364 },
+    { x: 765, y: 520 }, { x: 950, y: 578 }, { x: 1068, y: 465 }, { x: 1068, y: 262 },
+    { x: 925, y: 152 }, { x: 765, y: 185 },
+  ],
+  startNear: { x: 410, y: 575 },
+  bridgeNear: { x: 640, y: 364 },
+  islands: [
+    { x: 415, y: 360, rx: 118, ry: 112 },
+    { x: 868, y: 362, rx: 118, ry: 112 },
+  ],
+  trees: [
+    { x: 360, y: 300 }, { x: 452, y: 415 }, { x: 395, y: 452 }, { x: 470, y: 285 },
+    { x: 830, y: 300 }, { x: 905, y: 420 }, { x: 862, y: 452 }, { x: 812, y: 428 },
+    { x: 120, y: 620 }, { x: 1160, y: 120 }, { x: 90, y: 130 }, { x: 1180, y: 610 },
+  ],
+  stand: { x: 530, y: 28, w: 220, h: 50 },
+});
+
+export const TRACKS = [EIGHT];
+export function getTrack(id) { return TRACKS.find((t) => t.id === id) || TRACKS[0]; }
+
+// nearest sample to a point, searching a window around a hint index
+export function nearestSample(track, x, y, hint, window = 7) {
+  const n = track.n;
+  let bestI = hint, bestD = Infinity;
+  for (let k = -window; k <= window; k++) {
+    const i = (hint + k + n) % n;
+    const dx = track.pts[i].x - x, dy = track.pts[i].y - y;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; bestI = i; }
+  }
+  return { index: bestI, dist: Math.sqrt(bestD) };
+}
+export function sampleAt(track, i) { return track.pts[((i % track.n) + track.n) % track.n]; }
+export function isBridge(track, i) { return track.bridge.has(((i % track.n) + track.n) % track.n); }
