@@ -6,19 +6,19 @@
 export const ARCHETYPES = [
   {
     id: "feather", name: "FEATHER", num: 7,
-    blurb: "Light, agile, turns in fast. Slowest on the straight.",
+    blurb: "Light and agile. Slowest on straights.",
     top: 342, accel: 265, turn: 3.45, len: 32, wid: 17, wing: 0.5,
     color: "#ffb52e", trim: "#fff3d6",
   },
   {
     id: "arus", name: "ARUS", num: 7,
-    blurb: "Balanced everywhere. The driver's car.",
+    blurb: "Balanced everywhere. The all-rounder.",
     top: 374, accel: 238, turn: 3.05, len: 34, wid: 18, wing: 0.75,
     color: "#2e9be6", trim: "#dff2ff",
   },
   {
     id: "banteng", name: "BANTENG", num: 7,
-    blurb: "Heavy power. Fastest top speed, slow to turn.",
+    blurb: "Heavy power. Fastest top speed.",
     top: 410, accel: 205, turn: 2.58, len: 36, wid: 20, wing: 1,
     color: "#e64c3c", trim: "#ffe3de",
   },

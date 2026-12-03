@@ -9,7 +9,7 @@ import { aiControl } from "./ai.js";
 
 export const RACE_LAPS = 3;
 
-export function createRace(track, playerArchIdx) {
+export function createRace(track, playerArchIdx, playerSlot = 2) {
   const n = track.n;
   const start = track.start;
   const cars = [];
@@ -28,14 +28,14 @@ export function createRace(track, playerArchIdx) {
     };
   };
   const pArch = ARCHETYPES[playerArchIdx];
-  const pSlot = slotPos(2); // player starts mid-grid, slot 3
+  const pSlot = slotPos(playerSlot);
   const player = makeCar(pArch, pArch.num, null, pSlot.x, pSlot.y, pSlot.heading);
   player.progIndex = pSlot.idx;
   player.isPlayer = true;
   cars.push(player);
   let aiSlot = 0;
   for (let i = 0; i < 7; i++) {
-    if (aiSlot === 2) aiSlot++;
+    if (aiSlot === playerSlot) aiSlot++;
     const slot = slotPos(aiSlot++);
     const arch = ARCHETYPES[i % ARCHETYPES.length];
     const c = makeCar(arch, aiNums[i], AI_COLORS[i % AI_COLORS.length], slot.x, slot.y, slot.heading);

@@ -38,6 +38,22 @@ export function buildStatic(track) {
   ctx.fillStyle = "#5d9040";
   ctx.beginPath(); ctx.ellipse(180, 640, 300, 130, 0, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.ellipse(1130, 90, 320, 140, 0, 0, 7); ctx.fill();
+  // lake (Crater Lake): paper-cut water — hard offset shadow, deep layer,
+  // lighter top layer — drawn before the islands that sit in it
+  if (track.lake) {
+    const L = track.lake;
+    ctx.fillStyle = "rgba(24,32,38,0.28)";
+    ctx.beginPath(); ctx.ellipse(L.x + 7, L.y + 9, L.rx, L.ry, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2e6da8";
+    ctx.beginPath(); ctx.ellipse(L.x, L.y, L.rx, L.ry, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3d84c2";
+    ctx.beginPath(); ctx.ellipse(L.x - 10, L.y - 12, L.rx * 0.78, L.ry * 0.74, 0, 0, 7); ctx.fill();
+    // a small paper jetty on the south shore
+    ctx.fillStyle = "#a9805a";
+    ctx.fillRect(L.x - 6, L.y + L.ry * 0.55, 12, L.ry * 0.42);
+    ctx.fillStyle = "#8a6845";
+    for (let k = 0; k < 4; k++) ctx.fillRect(L.x - 6, L.y + L.ry * 0.55 + k * 14, 12, 2.5);
+  }
   // infield islands (paper-cut: hard offset shadow, then flat layers)
   for (const isl of track.islands) {
     ctx.fillStyle = "#59863c";
@@ -143,6 +159,7 @@ export function createEffects() {
   const mctx = marks.getContext("2d");
   return {
     marks, particles: [],
+    clearAll() { mctx.clearRect(0, 0, 1280, 720); this.particles = []; },
     addMark(car) {
       const c = Math.cos(car.heading), s = Math.sin(car.heading);
       const rx = car.x - c * (car.arch.len / 2 - 2), ry = car.y - s * (car.arch.len / 2 - 2);

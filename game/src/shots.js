@@ -23,7 +23,8 @@
         cars: r.cars.map((c) => ({ num: c.num, lap: c.lap, prog: Math.round(c.prog), fin: c.finished })),
       };
     },
-    start(i) { api.startRace(i); },
+    start(i, slot) { api.startRace(i, slot); },
+    track(id) { api.setTrack(id); },
     bot(on) { api.setBot(on); },
     // place the player at a sample index with a speed — a real game state
     place(idx, speed) {

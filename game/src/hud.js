@@ -125,7 +125,7 @@ function statBar(ctx, x, y, w, label, v01, color) {
   ctx.fillStyle = color; rr(ctx, x + 38, y, (w - 38) * v01, 9, 4); ctx.fill();
 }
 
-export function drawMenu(ctx, ui, track) {
+export function drawMenu(ctx, ui, tracks) {
   // sky placard
   ctx.fillStyle = "#17222c"; ctx.fillRect(0, 0, 1280, 720);
   ctx.fillStyle = "#1e2f3d"; ctx.fillRect(0, 470, 1280, 250);
@@ -137,11 +137,11 @@ export function drawMenu(ctx, ui, track) {
   ctx.fillStyle = "#9fc3e0"; ctx.font = "16px system-ui, sans-serif";
   ctx.fillText("Brake early. Drift clean. Ride the slipstream. Boost is earned, never given.", 640, 172);
   ctx.fillStyle = "#7e97ab"; ctx.font = "13px system-ui, sans-serif";
-  ctx.fillText("CIRCUIT 1 — " + track.name + " · " + track.tag + " · 8 racers · 3 laps", 640, 200);
+  ctx.fillText("8 racers · 3 laps · choose your car, then your circuit (W/S switches circuit)", 640, 198);
   // car cards
   ui.buttons = [];
   ARCHETYPES.forEach((a, i) => {
-    const x = 168 + i * 330, y = 228, w = 284, h = 216;
+    const x = 168 + i * 330, y = 218, w = 284, h = 216;
     const sel = ui.selectedCar === i;
     ctx.fillStyle = sel ? "#2a4256" : "#22333f";
     rr(ctx, x, y, w, h, 12); ctx.fill();
@@ -156,23 +156,49 @@ export function drawMenu(ctx, ui, track) {
     statBar(ctx, x + 22, y + 138, w - 44, "TOP", (a.top - 320) / 110, "#40c8ff");
     statBar(ctx, x + 22, y + 156, w - 44, "ACC", (a.accel - 190) / 90, "#7dff6a");
     statBar(ctx, x + 22, y + 174, w - 44, "TURN", (a.turn - 2.4) / 1.2, "#ffb52e");
-    ctx.fillStyle = "#b9cbdb"; ctx.font = "11.5px system-ui, sans-serif";
+    ctx.fillStyle = "#b9cbdb"; ctx.font = "11.5px system-ui, sans-serif"; ctx.textAlign = "center";
     wrapText(ctx, a.blurb, x + w / 2, y + 198, w - 34, 13);
     ui.buttons.push({ x, y, w, h, act: "car", idx: i });
   });
+  // circuit selector: one button per circuit, with its outline drawn in
+  tracks.forEach((t, i) => {
+    const w = 300, h = 44, x = 640 + (i - (tracks.length - 1) / 2) * (w + 18) - w / 2, y = 448;
+    const sel = ui.selectedTrack === i;
+    ctx.fillStyle = sel ? "#2a4256" : "#22333f";
+    rr(ctx, x, y, w, h, 10); ctx.fill();
+    ctx.strokeStyle = sel ? "#ffd23e" : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = sel ? 3 : 1.5; ctx.stroke();
+    // outline
+    let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+    for (const p of t.pts) { mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mny = Math.min(mny, p.y); mxy = Math.max(mxy, p.y); }
+    const sc = Math.min(96 / (mxx - mnx), 30 / (mxy - mny));
+    ctx.beginPath();
+    t.pts.forEach((p, k) => {
+      const px = x + 14 + (p.x - mnx) * sc, py = y + 7 + (p.y - mny) * sc;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+    ctx.strokeStyle = "#e8eef4"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 14.5px system-ui, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText((i + 1) + " · " + t.name, x + 122, y + 20);
+    ctx.fillStyle = "#8fa6ba"; ctx.font = "10.5px system-ui, sans-serif";
+    ctx.fillText(t.tag, x + 122, y + 36);
+    ctx.textAlign = "center";
+    ui.buttons.push({ x, y, w, h, act: "track", idx: i });
+  });
   // start button
-  const bx = 490, by = 478, bw = 300, bh = 56;
+  const bx = 490, by = 510, bw = 300, bh = 54;
   ctx.fillStyle = "#d8443c"; rr(ctx, bx, by, bw, bh, 12); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.stroke();
   ctx.fillStyle = "#fff"; ctx.font = "bold 24px system-ui, sans-serif";
-  ctx.fillText("START RACE", 640, by + 37);
+  ctx.fillText("START RACE", 640, by + 36);
   ui.buttons.push({ x: bx, y: by, w: bw, h: bh, act: "start" });
   // controls
   ctx.fillStyle = "#8fa6ba"; ctx.font = "14px system-ui, sans-serif";
-  ctx.fillText("W/↑ accelerate · S/↓ brake · A D / ← → steer · SHIFT boost · P pause · R restart · M mute", 640, 586);
+  ctx.fillText("W/↑ accelerate · S/↓ brake · A D / ← → steer · SHIFT boost · P pause · R restart · M mute", 640, 596);
   ctx.fillStyle = "#5f7488"; ctx.font = "12.5px system-ui, sans-serif";
-  ctx.fillText("Drift and slipstream fill the boost meter — watch for the DRIFT and SLIPSTREAM tags.", 640, 614);
-  ctx.fillText("Quick Race on Circuit 1. The full 3-round championship arrives with Circuits 2 and 3.", 640, 640);
+  ctx.fillText("Drift and slipstream fill the boost meter — watch for the DRIFT and SLIPSTREAM tags.", 640, 622);
+  ctx.fillText("Quick Race. The full 3-round championship arrives after Circuit 3.", 640, 648);
 }
 
 function wrapText(ctx, text, cx, y, maxW, lh) {

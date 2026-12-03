@@ -56,3 +56,26 @@
   open tuning item; the whole-race AI gap protocol (Denny clarification 5) is
   scheduled for the Prompt 7 playtest. FINAL LAP flash overlaps the grandstand
   slightly (Prompt 6 polish). NOT submitted.
+
+## 3 Dec 2026 ~18:10 WIB — Prompt 5, stages 1-2 (three cars + AI on the Eight)
+- Denny's Prompt 4 verdicts recorded: drift/draft/boost PASS; brake-early
+  advantage NOT passed (median ~0.3s vs the agreed >=0.4s) — stays open, not
+  marked passed; AI still monitored; final screenshots should include one
+  genuine DRIFT or SLIPSTREAM frame.
+- Per-car corner profiles: tracks.js now calibrates a target table per
+  archetype (median Feather 301 / Arus 291 / Banteng 273 px/s; the crossover
+  kink sits at the 120 floor for all three). ai.js brakes each car from its
+  OWN table.
+- Three-car keyboard comparison (same driver policy; note the test policy
+  itself brakes to the Arus table for all — a human adapts per car):
+  Feather best lap 12.28s, most drift (344 ticks); Arus most consistent
+  (13.48/13.50); Banteng slowest and messiest (best 13.23, worst 15.20, P2).
+- AI protocol (Denny clarification 5), 3 bot races (2 near-identical —
+  the bot race is close to deterministic): field spread P1-P8 = ~4.5s at the
+  lap-2 boundary, ~7.3s at lap 3; front five within ~2.2s; NO persistent
+  stacking (max 1 sample). Wide time per AI car 0-1.8s per race; the worst
+  offender is the player-bot itself (2.4s — a test driver, not the AI).
+- OPEN BALANCE ITEM: both Banteng AI finish 7th-8th in every run, ~7s back —
+  the heavy car is systematically uncompetitive on this twisty circuit. Its
+  profile is honest physics; whether to buff it or let Crater Lake be its
+  home is Denny's call. Tracks 2/3 + championship HELD per his order.

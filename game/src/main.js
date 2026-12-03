@@ -2,7 +2,7 @@
 // race state and flow live in race.js, drawing in render.js and hud.js.
 
 import { createInput } from "./input.js";
-import { getTrack } from "./tracks.js";
+import { TRACKS } from "./tracks.js";
 import { createRace, updateRace, RACE_LAPS } from "./race.js";
 import { buildStatic, createEffects, drawWorld } from "./render.js";
 import { drawHUD, drawMenu, drawResults, AI_NAMES } from "./hud.js";
@@ -12,17 +12,19 @@ import { speedOf } from "./physics.js";
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const input = createInput(canvas);
-const track = getTrack("eight");
-const staticLayer = buildStatic(track);
 const fx = createEffects();
 
 let screen = "menu";
 let race = null;
 let paused = false;
-const ui = { selectedCar: 1, buttons: [] };
+let staticLayer = null;
+const ui = { selectedCar: 1, selectedTrack: 0, buttons: [] };
 
-function startRace() {
-  race = createRace(track, ui.selectedCar);
+function startRace(slot) {
+  const track = TRACKS[ui.selectedTrack];
+  staticLayer = buildStatic(track);
+  fx.clearAll();
+  race = createRace(track, ui.selectedCar, slot === undefined ? 2 : slot);
   let ai = 0;
   race.cars.forEach((c) => { if (!c.isPlayer) c.aiName = AI_NAMES[ai++ % AI_NAMES.length]; });
   screen = "race";
@@ -49,14 +51,17 @@ function frame(now) {
       for (const b of ui.buttons) {
         if (input.clicked.x >= b.x && input.clicked.x <= b.x + b.w && input.clicked.y >= b.y && input.clicked.y <= b.y + b.h) {
           if (b.act === "car") { ui.selectedCar = b.idx; sfx.click(); }
+          if (b.act === "track") { ui.selectedTrack = b.idx; sfx.click(); }
           if (b.act === "start") { sfx.click(); startRace(); }
         }
       }
     }
     if (input.pressed.has("arrowleft") || input.pressed.has("a")) ui.selectedCar = (ui.selectedCar + 2) % 3;
     if (input.pressed.has("arrowright") || input.pressed.has("d")) ui.selectedCar = (ui.selectedCar + 1) % 3;
+    if (input.pressed.has("arrowup") || input.pressed.has("w")) ui.selectedTrack = (ui.selectedTrack + TRACKS.length - 1) % TRACKS.length;
+    if (input.pressed.has("arrowdown") || input.pressed.has("s")) ui.selectedTrack = (ui.selectedTrack + 1) % TRACKS.length;
     if (input.pressed.has("enter")) startRace();
-    drawMenu(ctx, ui, track);
+    drawMenu(ctx, ui, TRACKS);
   } else if (screen === "race" || screen === "results") {
     if (input.pressed.has("p") && screen === "race") paused = !paused;
     if (input.pressed.has("escape")) { screen = "menu"; race = null; }
@@ -104,7 +109,8 @@ if (new URLSearchParams(location.search).has("devhooks")) {
   window.__AG_API = {
     screen: () => screen,
     race: () => race,
-    startRace: (i) => { if (i !== undefined) ui.selectedCar = i; startRace(); },
+    startRace: (i, slot) => { if (i !== undefined) ui.selectedCar = i; startRace(slot); },
+    setTrack: (id) => { const k = TRACKS.findIndex((t) => t.id === id); if (k >= 0) ui.selectedTrack = k; },
     setBot: (on) => { if (race) race.botDrive = !!on; },
     player: () => (race ? race.player : null),
   };

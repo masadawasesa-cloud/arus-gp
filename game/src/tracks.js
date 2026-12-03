@@ -95,15 +95,18 @@ function buildCircuit(def) {
   // checkpoints: 8, evenly spaced from the start sample
   const checkpoints = [];
   for (let k = 0; k < 8; k++) checkpoints.push((start + Math.floor((k * n) / 8)) % n);
-  // bridge: samples within +-range of the bridge crossing sample
-  let bridgeC = 0; best = 1e9;
-  for (let i = 0; i < n; i++) {
-    if (Math.abs(i - start) < n / 6) continue; // not the start-side crossing
-    const d = Math.hypot(pts[i].x - def.bridgeNear.x, pts[i].y - def.bridgeNear.y);
-    if (d < best) { best = d; bridgeC = i; }
-  }
+  // bridge: samples within +-range of the bridge crossing sample (circuits
+  // without a bridgeNear have no bridge at all — the set stays empty)
   const bridge = new Set();
-  for (let k = -30; k <= 30; k++) bridge.add((bridgeC + k + n) % n);
+  if (def.bridgeNear) {
+    let bridgeC = 0; best = 1e9;
+    for (let i = 0; i < n; i++) {
+      if (Math.abs(i - start) < n / 6) continue; // not the start-side crossing
+      const d = Math.hypot(pts[i].x - def.bridgeNear.x, pts[i].y - def.bridgeNear.y);
+      if (d < best) { best = d; bridgeC = i; }
+    }
+    for (let k = -30; k <= 30; k++) bridge.add((bridgeC + k + n) % n);
+  }
   return {
     ...def, pts, tan, seg, total, target, targets, start, checkpoints, bridge, n,
     targetFor(archId) { return this.targets[archId] || this.target; },
@@ -134,7 +137,33 @@ const EIGHT = buildCircuit({
   stand: { x: 530, y: 28, w: 220, h: 50 },
 });
 
-export const TRACKS = [EIGHT];
+// CRATER LAKE — the flowing counterpoint to the Eight: a long bottom straight
+// where top speed finally matters, long sweepers, and ONE tight hairpin on
+// the west shore. The lake fills the infield (paper-cut water + island).
+const CRATER = buildCircuit({
+  id: "crater",
+  name: "CRATER LAKE",
+  tag: "Long sweepers · one hairpin",
+  control: [
+    { x: 340, y: 585 }, { x: 570, y: 615 }, { x: 830, y: 608 }, { x: 1005, y: 540 },
+    { x: 1072, y: 375 }, { x: 1000, y: 205 }, { x: 795, y: 118 }, { x: 555, y: 102 },
+    { x: 360, y: 128 }, { x: 238, y: 190 }, { x: 172, y: 298 }, { x: 238, y: 398 },
+    { x: 205, y: 492 },
+  ],
+  startNear: { x: 570, y: 615 },
+  lake: { x: 640, y: 358, rx: 205, ry: 148 },
+  islands: [
+    { x: 640, y: 358, rx: 74, ry: 52 },
+  ],
+  trees: [
+    { x: 610, y: 330 }, { x: 672, y: 388 }, { x: 648, y: 322 },
+    { x: 300, y: 640 }, { x: 1150, y: 620 }, { x: 1180, y: 140 }, { x: 420, y: 60 },
+    { x: 90, y: 620 }, { x: 90, y: 90 },
+  ],
+  stand: { x: 545, y: 154, w: 190, h: 48 },
+});
+
+export const TRACKS = [EIGHT, CRATER];
 export function getTrack(id) { return TRACKS.find((t) => t.id === id) || TRACKS[0]; }
 
 // nearest sample to a point, searching a window around a hint index
