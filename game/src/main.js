@@ -140,21 +140,6 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// dev hooks are loaded ONLY when the URL asks for them; the plain public page
-// never loads shots.js and never exposes the test API.
-if (new URLSearchParams(location.search).has("devhooks")) {
-  window.__AG_API = {
-    screen: () => screen,
-    race: () => race,
-    startRace: (i, slot) => { if (i !== undefined) ui.selectedCar = i; champ = null; startRace(slot); },
-    startChamp: (i) => { if (i !== undefined) ui.selectedCar = i; startChampionship(); },
-    advance: () => advance(),
-    champState: () => (champ ? { round: champ.round, totals: champ.totals, recorded: champ.perRound.length } : null),
-    setTrack: (id) => { const k = TRACKS.findIndex((t) => t.id === id); if (k >= 0) ui.selectedTrack = k; },
-    setBot: (on) => { if (race) race.botDrive = !!on; },
-    player: () => (race ? race.player : null),
-  };
-  const s = document.createElement("script");
-  s.src = "src/shots.js";
-  document.body.appendChild(s);
-}
+// The shipped game is exactly what the public page runs: no test hooks, no
+// staging tools. Development drivers lived outside game/ and are not part
+// of the entry.

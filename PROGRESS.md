@@ -178,3 +178,27 @@
   rock now, not smooth mounds (verified in the race shot).
 - Carried open: Eight AI tail (~7.4s); brake-early >=0.4s (P4 verdict);
   Prompt 7 playtest (incl. Denny's own hands) and Prompt 8 still ahead.
+
+## 3 Dec 2026 ~19:50 WIB — Prompt 7 playtest (normal keyboard input)
+- Denny's framing accepted: the reverted catch-up experiment is "not proven
+  to help in the untested scenarios", not proof the idea is useless — in
+  bot protocol races the player-bot runs P3, so the references coincide.
+- Play mode added to drive-keys (gap series logging). Results:
+  Eight LEAD (slot 1): wire-to-wire P1; gap to P2 grows 0.2 -> 5.2s — a
+  clean driver outruns the field; no collapse, no rubber-band.
+  Eight TRAIL (slot 8): P8 -> P1; the pack was never >0.8s ahead during
+  the climb (the player-anchored +/-5% catch-up slows leaders the player
+  trails — comebacks are generous by design); drafting 100 ticks en route.
+  Crater: P1, 236 km/h max, drift 121 ticks, 3 boost spends.
+  Canyon: P1; coarse sampler under-reads drift (21 sampled ticks) but the
+  per-substep audit shows 136 DRIFT charge events — drift triggers in
+  short bursts between samples. Substep audit at Canyon: 4,522 substeps,
+  142 charge events, +30.5 gained, ZERO unexplained rises (the coarse
+  sampler's 3 flags are its own granularity, again).
+  Follow mode (Eight): drafting 69 ticks, +84 boost from DRAFT, longest
+  streak ~2s — drafting is easy to trigger and clearly pays.
+  Championship re-run on the current build: identical totals, clean flow.
+- Recommendation recorded for Denny: NO further AI change before P8. The
+  Eight tail (+7.5s, two Banteng AI) remains the known rubric risk; the
+  only lever with real effect (a wider far-tail band) is outside the cap
+  he set. Front racing is close on all three tracks.
