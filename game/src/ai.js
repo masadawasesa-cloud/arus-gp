@@ -10,7 +10,7 @@ export function aiControl(car, race, dt) {
   const n = track.n;
   const spd = Math.hypot(car.vx, car.vy);
   // lookahead grows with speed
-  const look = car.progIndex + Math.round(6 + spd / 22);
+  const look = car.progIndex + Math.round(7 + spd / 20);
   // overtake: if a car is just ahead and slower, offset to pass
   let offset = car.lineOffset;
   for (const other of race.cars) {
@@ -37,7 +37,7 @@ export function aiControl(car, race, dt) {
   target = Math.min(target, car.arch.top * 1.0);
   let throttle = 0, brake = 0;
   if (spd < target - 6) throttle = 1;
-  else if (spd > target + 26) brake = 1;
-  else if (spd > target + 8) brake = 0.45;
+  else if (spd > target + 18) brake = 1;
+  else if (spd > target + 6) brake = 0.45;
   return { steer, throttle, brake, boost: false };
 }

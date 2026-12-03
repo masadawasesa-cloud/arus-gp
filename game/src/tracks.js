@@ -47,17 +47,28 @@ function buildCircuit(def) {
     const span = seg[(i - 2 + n) % n] + seg[(i - 1 + n) % n] + seg[i] + seg[(i + 1) % n];
     raw[i] = Math.abs(da) / Math.max(span, 1);
   }
+  // Target speeds are CALIBRATED TO THE PHYSICS (Prompt 4): at each sample,
+  // the target is the speed where the yaw the corner demands (v x curvature)
+  // reaches 85% of the yaw the reference car (ARUS) can deliver at that speed
+  // — the same speed-factor curve physics.js uses. No arbitrary constants.
+  const TURN_REF = 3.05, TOP_REF = 374;
+  const yawAvail = (v) => TURN_REF * Math.min(v / (TOP_REF * 0.4), 1) * (1 - 0.5 * Math.min(v / TOP_REF, 1));
   let target = raw.map((c) => {
-    const v = 430 * (1 - Math.min(c * 190, 0.74));
-    return Math.max(115, Math.min(430, v));
+    if (c < 1e-5) return 430;
+    let lo = 60, hi = 430;
+    for (let it = 0; it < 24; it++) {
+      const mid = (lo + hi) / 2;
+      if (mid * c < 0.85 * yawAvail(mid)) lo = mid; else hi = mid;
+    }
+    return Math.max(120, Math.min(430, lo));
   });
   // smooth, then a backward pass so braking distances are feasible
-  for (let pass = 0; pass < 3; pass++) {
+  for (let pass = 0; pass < 2; pass++) {
     const s = target.slice();
     for (let i = 0; i < n; i++) s[i] = (target[(i - 2 + n) % n] + target[(i - 1 + n) % n] + target[i] * 2 + target[(i + 1) % n] + target[(i + 2) % n]) / 6;
     target = s;
   }
-  const BRAKE = 300;
+  const BRAKE = 330;
   for (let k = 0; k < 2; k++) {
     for (let i = n - 1; i >= 0; i--) {
       const nxt = target[(i + 1) % n];
@@ -91,7 +102,7 @@ const EIGHT = buildCircuit({
   name: "CROSSOVER EIGHT",
   tag: "Figure-eight · bridge crossing",
   control: [
-    { x: 640, y: 364 }, { x: 505, y: 205 }, { x: 350, y: 150 }, { x: 212, y: 255 },
+    { x: 640, y: 364 }, { x: 498, y: 214 }, { x: 318, y: 158 }, { x: 200, y: 262 },
     { x: 212, y: 430 }, { x: 325, y: 565 }, { x: 495, y: 548 }, { x: 640, y: 364 },
     { x: 765, y: 520 }, { x: 950, y: 578 }, { x: 1068, y: 465 }, { x: 1068, y: 262 },
     { x: 925, y: 152 }, { x: 765, y: 185 },

@@ -25,7 +25,7 @@ export function makeCar(arch, num, colorSet, x, y, heading) {
 export function speedOf(car) { return Math.hypot(car.vx, car.vy); }
 export function forwardSpeed(car) { return car.vx * Math.cos(car.heading) + car.vy * Math.sin(car.heading); }
 
-const GRIP_ROAD = 7.2, GRIP_DRIFT = 3.1;
+const GRIP_ROAD = 7.6, GRIP_DRIFT = 3.1;
 
 export function stepCar(car, ctl, dt, track) {
   const arch = car.arch;
@@ -33,7 +33,7 @@ export function stepCar(car, ctl, dt, track) {
   const fwd = forwardSpeed(car);
   // steering: yaw rate scaled by speed (rises from 0, eases at top speed) and grip
   const speedRatio = Math.min(Math.abs(fwd) / arch.top, 1);
-  const speedFactor = Math.min(Math.abs(fwd) / (arch.top * 0.4), 1) * (1 - 0.3 * speedRatio);
+  const speedFactor = Math.min(Math.abs(fwd) / (arch.top * 0.4), 1) * (1 - 0.5 * speedRatio);
   const gripFactor = car.drifting ? 0.8 : 1;
   const steer = ctl.steer; // -1..1
   if (fwd < -1) { /* reversing flips steering feel */ }
