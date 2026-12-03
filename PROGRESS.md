@@ -231,3 +231,19 @@
 - Kit check: 14 passed / 0 failed (authorship 91.8%). Bundle
   transcripts-arus-gp.tgz (sha 1ce074ac...). STOPPED before submit,
   awaiting Denny's SUBMIT. Deadline 4 Dec 03:00 WIB.
+
+## 3 Dec 2026 ~21:50 WIB — screenshot set finalised with Denny
+- Cover retaken per Denny's objection (old cover showed P8 +10.9): new
+  cover = Canyon lap 1, player P2 +0.3 in the pack, visibly yawed in the
+  esses. Approved by Denny.
+- Drift frame retaken on the FINAL build (no hooks exist in it): LAP 3/3,
+  player P4 +1.1, DRIFT label + smoke + boost cause +DRIFT, 155,662 B.
+  Replaces the pre-strip P8 +10.9 frame. Approved by Denny.
+- Denny's standing note, recorded honestly: the set proves the player and
+  the nearest group race closely; it does NOT close the whole-field
+  spread issue (the tail still reads +7.8/+8.5 in the drift frame, and
+  the Eight tail ~7.5s stands). Never claim otherwise.
+- Final set: 01 canyon pack cover, 02 canyon labelled drift, 03 crater
+  pack, 04 eight start grid. HEAD c3a8839; grader double-run identical;
+  kit check 14/0. Awaiting Denny's SUBMIT (deadline 4 Dec 03:00 WIB,
+  verified against the API: 2026-12-03T20:00:00Z).
