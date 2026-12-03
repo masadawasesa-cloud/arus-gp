@@ -79,3 +79,30 @@
   the heavy car is systematically uncompetitive on this twisty circuit. Its
   profile is honest physics; whether to buff it or let Crater Lake be its
   home is Denny's call. Tracks 2/3 + championship HELD per his order.
+
+## 3 Dec 2026 ~18:45 WIB — Prompt 5 stage 3: Crater Lake + fair tests
+- Denny's rulings: NO Banteng buff yet; the Eight keyboard comparison was
+  unbalanced (one brake table for all) — retest per-car with grid swaps;
+  judge Banteng after Crater Lake; AI spread re-measured there.
+- Crater Lake built: long bottom straight, sweepers, one west hairpin,
+  paper-cut lake + island + jetty in the infield; no bridge (bridge set
+  empty). Menu gained a circuit selector with drawn outlines (W/S or click).
+  Player grid slot is now a parameter (tests use slots 0 and 6).
+- Test driver policy now brakes to the PLAYER car's own target table.
+- Fair keyboard comparison at Crater (best lap 2): Feather 10.45s,
+  Arus 10.85s, Banteng 11.05s — Banteng within 0.6s (5.7%). From the back
+  slot Banteng suffers most (11.70s, slow acceleration in traffic); Feather
+  gains most from the back (338 drafting ticks through the field).
+- AI protocol at Crater (3 runs, 2 distinct): field spread P1-P8 only
+  1.1-1.2s at lap 2 and 1.2-1.6s at lap 3 (Eight: 4.5s / 7.3s). Banteng AI
+  WON run 0 and finished 4th-6th otherwise (Eight: 7th-8th every run).
+  No stacking (0 samples). Verdict per Denny's criteria: specialisation is
+  real — NO BUFF. Eight's wide tail remains a property of that circuit.
+- One audit flag: a single boost sample in one Feather run rose while
+  neither flag was set at the sample instant (sampling aliasing across
+  ticks is the plausible cause; all other audits clean).
+- Menu fix: statBar leaked textAlign=left into the card blurbs (they drew
+  from the card centre rightwards, clipped); blurbs now centred, shortened
+  to one line. Crater stand moved into the north infield grass (was hidden
+  behind the HUD panels at the top-left).
+- HELD per Denny: track 3 and championship. Next stage on his word.

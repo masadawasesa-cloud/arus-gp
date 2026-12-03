@@ -8,6 +8,10 @@
   const api = window.__AG_API;
   if (!api) return;
   window.__AG = {
+    // Per-substep boost audit: race.js records one entry per substep into
+    // window.__AG_AUDIT while this array exists (player only).
+    logStart() { window.__AG_AUDIT = []; },
+    logDump() { return window.__AG_AUDIT || []; },
     screen: () => api.screen(),
     state() {
       const r = api.race();

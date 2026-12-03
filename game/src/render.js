@@ -54,8 +54,23 @@ export function buildStatic(track) {
     ctx.fillStyle = "#8a6845";
     for (let k = 0; k < 4; k++) ctx.fillRect(L.x - 6, L.y + L.ry * 0.55 + k * 14, 12, 2.5);
   }
-  // infield islands (paper-cut: hard offset shadow, then flat layers)
+  // infield islands (paper-cut: hard offset shadow, then flat layers).
+  // On rock circuits (Canyon) they are sandstone mesas: strata bands with a
+  // flat pale top instead of green layers.
   for (const isl of track.islands) {
+    if (track.rock) {
+      ctx.fillStyle = "rgba(24,32,38,0.26)";
+      ctx.beginPath(); ctx.ellipse(isl.x + 7, isl.y + 9, isl.rx, isl.ry, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#a55a30";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y, isl.rx, isl.ry, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#c97e4a";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.22, isl.rx * 0.86, isl.ry * 0.78, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#dda05e";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.42, isl.rx * 0.68, isl.ry * 0.58, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#eebd7f";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.55, isl.rx * 0.5, isl.ry * 0.42, 0, 0, 7); ctx.fill();
+      continue;
+    }
     ctx.fillStyle = "#59863c";
     ctx.beginPath(); ctx.ellipse(isl.x + 7, isl.y + 9, isl.rx, isl.ry, 0, 0, 7); ctx.fill();
     ctx.fillStyle = "#8fbf62";

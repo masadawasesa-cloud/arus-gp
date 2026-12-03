@@ -108,6 +108,12 @@ function updateMechanics(race, car, ctl, dt) {
   if (car.drafting) { charge += 20; causes.push("DRAFT"); }
   if (charge > 0) car.boost = Math.min(100, car.boost + charge * dt);
   car.boostCause = charge > 0 ? causes.join("+") : "";
+  // Dev-only audit recorder (installed by shots.js under ?devhooks; never
+  // present in shipped play): one record per substep for the player, so the
+  // meter audit can check every gain against its own tick's flags and cause.
+  if (car.isPlayer && typeof window !== "undefined" && window.__AG_AUDIT) {
+    window.__AG_AUDIT.push([+car.boost.toFixed(2), cleanDrift ? 1 : 0, car.drafting ? 1 : 0, charge]);
+  }
   // boost spend
   car.boosting = !!(ctl.boost && car.boost > 0);
   if (car.boosting) car.boost = Math.max(0, car.boost - 45 * dt);
@@ -165,8 +171,13 @@ export function updateRace(race, input, dt) {
     for (const car of race.cars) {
       const ctl = car.isPlayer ? playerControl(race, input) : aiControl(car, race, sdt);
       if (car === race.player) race._playerCtl = ctl;
-      updateMechanics(race, car, ctl, sdt);
+      // Physics FIRST, mechanics second (audit fix, 3 Dec): stepCar sets
+      // drifting/offroad from THIS substep's state at its end; the boost
+      // charge must read those same-tick values. The old order charged from
+      // the previous substep's drift flag — real charges, but they landed on
+      // frames whose flag had already cleared (6 flagged ticks in the audit).
       stepCar(car, ctl, sdt, race.track);
+      updateMechanics(race, car, ctl, sdt);
     }
     for (let i = 0; i < race.cars.length; i++)
       for (let j = i + 1; j < race.cars.length; j++)

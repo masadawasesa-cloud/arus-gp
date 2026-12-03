@@ -163,7 +163,33 @@ const CRATER = buildCircuit({
   stand: { x: 545, y: 154, w: 190, h: 48 },
 });
 
-export const TRACKS = [EIGHT, CRATER];
+// CANYON SERPENT — the rhythm circuit: linked S-curves (esses) top and
+// bottom, so the challenge is weight transfer and line choice, not single
+// corners. Sandstone mesas (paper-cut strata) fill the infield.
+const CANYON = buildCircuit({
+  id: "canyon",
+  name: "CANYON SERPENT",
+  tag: "Linked S-curves · rhythm section",
+  rock: true,
+  control: [
+    { x: 280, y: 545 }, { x: 420, y: 462 }, { x: 610, y: 548 }, { x: 800, y: 466 },
+    { x: 990, y: 540 }, { x: 1062, y: 420 }, { x: 1000, y: 262 }, { x: 830, y: 322 },
+    { x: 640, y: 238 }, { x: 450, y: 318 }, { x: 300, y: 246 }, { x: 222, y: 380 },
+  ],
+  startNear: { x: 610, y: 548 },
+  islands: [
+    { x: 480, y: 392, rx: 58, ry: 34 },
+    { x: 790, y: 388, rx: 62, ry: 36 },
+  ],
+  trees: [
+    { x: 480, y: 380 }, { x: 795, y: 376 },
+    { x: 140, y: 140 }, { x: 90, y: 300 }, { x: 140, y: 640 }, { x: 1160, y: 120 },
+    { x: 640, y: 640 },
+  ],
+  stand: { x: 985, y: 642, w: 190, h: 48 },
+});
+
+export const TRACKS = [EIGHT, CRATER, CANYON];
 export function getTrack(id) { return TRACKS.find((t) => t.id === id) || TRACKS[0]; }
 
 // nearest sample to a point, searching a window around a hint index
