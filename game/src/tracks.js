@@ -134,7 +134,7 @@ const EIGHT = buildCircuit({
     { x: 830, y: 300 }, { x: 905, y: 420 }, { x: 862, y: 452 }, { x: 812, y: 428 },
     { x: 120, y: 620 }, { x: 1160, y: 120 }, { x: 90, y: 130 }, { x: 1180, y: 610 },
   ],
-  stand: { x: 530, y: 28, w: 220, h: 50 },
+  stand: { x: 330, y: 30, w: 190, h: 48 },
 });
 
 // CRATER LAKE — the flowing counterpoint to the Eight: a long bottom straight

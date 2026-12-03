@@ -133,3 +133,31 @@
   (AI-side) or accept it as specialisation is Denny's call; no buff applied.
 - Prompt 5 content complete (3 cars, 3 tracks). Championship still held —
   it is the last P5 piece and starts on Denny's word.
+
+## 3 Dec 2026 ~19:20 WIB — Prompt 5 COMPLETE: championship + AI tuning
+- Denny's rulings applied: audit closed; no player-car Banteng buff; ONE
+  limited AI tuning pass (racing line, drafting use, corner-exit) allowed;
+  championship green-lit with the AI-gap issue kept OPEN.
+- AI tuning (ai.js only): apex pull toward the inside of the corner at the
+  lookahead (curvature-scaled, capped 17px, offset clamp 24); windowed
+  braking (min target over 12 samples) with a pinch exception (if the road
+  opens >40 past the window minimum, judge by the lookahead profile —
+  committed exits); drafting: hold +12 target in the tow and a lower
+  pull-out threshold while drafting. tracks.js now exports per-sample
+  curvature for the apex calc. No stats changed, no teleporting.
+- Results: CANYON spread lap3 5.8-5.9 -> 4.6s, lap2 3.7 -> 2.7s, grass
+  ~4.0 -> ~0.8s per race, front six within 1.4s. EIGHT spread UNCHANGED
+  (lap3 7.4-7.7s): the tail there is the Banteng corner-speed deficit,
+  bigger than the line/exit gains; several AI now run 0 grass there.
+  Remaining lever (NOT in Denny's tuning scope): catchUpFor keys on the
+  PLAYER's progress (+/-5%) — re-keying to the leader or widening the band
+  is Denny's decision. Item stays OPEN per his instruction.
+- Championship built: menu gains a CHAMPIONSHIP button beside QUICK RACE;
+  3 rounds in TRACKS order, player grid slot rotates 2/5/1, points
+  10-8-6-5-4-3-2-1 recorded on leaving each results screen, standings
+  intermission (R1/R2/R3 columns), final table with champion tag.
+  Bot-drove a full championship through the real screen flow: arithmetic
+  verified (39 pts/round), VEX (Feather AI) swept 30, player-bot 3rd (17).
+- Prompt 5 is COMPLETE. Open items carried forward: Eight AI tail;
+  brake-early >=0.4s threshold (Prompt 4 verdict, still not passed);
+  Denny's own playtest has not happened yet (Prompt 7).

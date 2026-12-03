@@ -59,16 +59,18 @@ export function buildStatic(track) {
   // flat pale top instead of green layers.
   for (const isl of track.islands) {
     if (track.rock) {
+      // mesa: stepped cliff bands rising to a FLAT pale top (the vertical
+      // offsets between bands are what make it read as a mesa, not a mound)
       ctx.fillStyle = "rgba(24,32,38,0.26)";
       ctx.beginPath(); ctx.ellipse(isl.x + 7, isl.y + 9, isl.rx, isl.ry, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#a55a30";
+      ctx.fillStyle = "#9c4f27";
       ctx.beginPath(); ctx.ellipse(isl.x, isl.y, isl.rx, isl.ry, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#b96f36";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.18, isl.rx * 0.88, isl.ry * 0.84, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#c97e4a";
-      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.22, isl.rx * 0.86, isl.ry * 0.78, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#dda05e";
-      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.42, isl.rx * 0.68, isl.ry * 0.58, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = "#eebd7f";
-      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.55, isl.rx * 0.5, isl.ry * 0.42, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.36, isl.rx * 0.72, isl.ry * 0.66, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#e8c188";
+      ctx.beginPath(); ctx.ellipse(isl.x, isl.y - isl.ry * 0.48, isl.rx * 0.6, isl.ry * 0.52, 0, 0, 7); ctx.fill();
       continue;
     }
     ctx.fillStyle = "#59863c";
