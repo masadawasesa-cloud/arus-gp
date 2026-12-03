@@ -161,3 +161,20 @@
 - Prompt 5 is COMPLETE. Open items carried forward: Eight AI tail;
   brake-early >=0.4s threshold (Prompt 4 verdict, still not passed);
   Denny's own playtest has not happened yet (Prompt 7).
+
+## 3 Dec 2026 ~19:40 WIB — catch-up experiment verdict + P6 start
+- EXPERIMENT (Denny's authorised test): catch-up reference moved from the
+  player to the median of the top 3, trailing AI only, cap unchanged.
+  Same-protocol results: Eight lap3 7.4s (was 7.4-7.7), Canyon 4.7-4.8
+  (was 4.6), Crater 1.9 (was 1.6). NOT tighter anywhere -> REVERTED, per
+  Denny's keep-condition. No rubber-band look either (winners unchanged,
+  no stacking). Nuance recorded: in bot protocol races the player-bot runs
+  P3, so the two references nearly coincide — the test cannot see the
+  human-player case; and with the +/-5% cap kept, the Eight tail is a
+  corner-speed deficit problem, not a reference problem. Item stays OPEN.
+- P6 items done: Eight grandstand moved (530,28) -> (330,30): the FINAL
+  LAP flash now stands clear of it (verified in the lap-3 shot). Canyon
+  mesas redrawn as stepped strata with a flat pale top — read as layered
+  rock now, not smooth mounds (verified in the race shot).
+- Carried open: Eight AI tail (~7.4s); brake-early >=0.4s (P4 verdict);
+  Prompt 7 playtest (incl. Denny's own hands) and Prompt 8 still ahead.
